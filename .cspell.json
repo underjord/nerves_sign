@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en",
+  "useGitignore": true,
+  "dictionaryDefinitions": [
+    {
+      "name": "fhunleth-cspell-dictionary",
+      "path": "https://raw.githubusercontent.com/fhunleth/fhunleth-cspell-dictionary/refs/heads/main/words.txt",
+      "addWords": false
+    }
+  ],
+  "dictionaries": [
+    "elixir",
+    "en-gb",
+    "fhunleth-cspell-dictionary"
+  ],
+  "ignorePaths": [
+    "deps",
+    "_build",
+    "assets",
+    "mix.exs",
+    "priv",
+    "test"
+  ],
+  "words": [
+    "CPATH",
+    "CPLUS",
+    "CPPFLAGS",
+    "cryptinit",
+    "devmajor",
+    "devminor",
+    "dgst",
+    "dtbs",
+    "dtoverlays",
+    "dtparam",
+    "hexsig",
+    "HKDF",
+    "LDFLAGS",
+    "mountpoints",
+    "namesize",
+    "OBJCOPY",
+    "OBJDUMP",
+    "RANLIB",
+    "rdevmajor",
+    "rdevminor",
+    "rmaj",
+    "rmin",
+    "rootfstype",
+    "roothash",
+    "rpiboottest",
+    "txts",
+    "unsets",
+    "vcio",
+    "veritysetup",
+    "Wextra",
+    "zipabox"
+  ]
+}
