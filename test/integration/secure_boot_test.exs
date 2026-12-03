@@ -181,7 +181,7 @@ defmodule NervesSign.Integration.SecureBootTest do
   test "tampered boot.img is refused on a provisioned device", c do
     good = File.read!(c.boot_img)
     mid = div(byte_size(good), 2)
-    <<pre::binary-size(mid), byte, post::binary>> = good
+    <<pre::binary-size(^mid), byte, post::binary>> = good
     tampered = <<pre::binary, rem(byte + 1, 256), post::binary>>
 
     disk = ab_disk!(c, "tampered", boot_img_a: tampered)

@@ -103,7 +103,7 @@ defmodule NervesSign.Integration.ConfigCryptinitTest do
     name = binary_part(rest, 0, namesize - 1)
     rest = skip_pad(binary_part(rest, namesize, byte_size(rest) - namesize), 110 + namesize)
 
-    <<content::binary-size(filesize), rest::binary>> = rest
+    <<content::binary-size(^filesize), rest::binary>> = rest
     rest = skip_pad(rest, filesize)
 
     if name == "TRAILER!!!",

@@ -104,7 +104,7 @@ defmodule NervesSign.Toolchain do
     end
   end
 
-  defp build_root do
+  defp build_root() do
     if function_exported?(Mix.Project, :build_path, 0) and Mix.Project.get(),
       do: Mix.Project.build_path(),
       else: Path.join(File.cwd!(), "_build")
@@ -113,14 +113,14 @@ defmodule NervesSign.Toolchain do
   # Public (undocumented) for testing: this names the artifact we download,
   # and a wrong tag surfaces only as a 404 on someone else's machine.
   @doc false
-  def host_tag do
+  @spec host_tag() :: String.t()
+  def host_tag() do
     arch = :erlang.system_info(:system_architecture) |> to_string()
 
     cpu =
-      cond do
-        String.contains?(arch, "aarch64") or String.contains?(arch, "arm64") -> "aarch64"
-        true -> "x86_64"
-      end
+      if String.contains?(arch, "aarch64") or String.contains?(arch, "arm64"),
+        do: "aarch64",
+        else: "x86_64"
 
     case :os.type() do
       {:unix, :darwin} -> "darwin_#{cpu}"

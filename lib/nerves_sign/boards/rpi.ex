@@ -28,7 +28,7 @@ defmodule NervesSign.Boards.RPi do
   to the Pi 4.
   """
   @spec secure_boot_config() :: map()
-  def secure_boot_config do
+  def secure_boot_config() do
     current = Application.get_env(:nerves_sign, @key)
     legacy = Application.get_env(:nerves_sign, @legacy_key)
 
