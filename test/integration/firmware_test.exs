@@ -25,10 +25,6 @@ defmodule NervesSign.Integration.FirmwareTest do
     @moduletag skip: "missing host tools: #{Enum.join(missing, ", ")}"
   end
 
-  unless File.dir?(Path.join(Mix.Project.deps_path(), "nerves_cryptinit/src")) do
-    @moduletag skip: "nerves_cryptinit dep not fetched (run mix deps.get)"
-  end
-
   @dtbs ~w(bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb ramoops.dtb)
   @overlays ~w(overlay_map.dtb vc4-kms-v3d.dtbo vc4-kms-v3d-pi4.dtbo dwc2.dtbo)
 

@@ -1,7 +1,7 @@
-# The unit tier always runs. The integration tier needs host tools and a musl
-# cross-toolchain, so it opts itself in when those are already present rather
-# than being hidden behind a flag people forget — a suite that runs nothing by
-# default is a suite that catches nothing.
+# The unit tier always runs. The integration tier needs host tools, a musl
+# cross-toolchain and nerves_cryptinit's source, so it opts itself in when
+# those are already present rather than being hidden behind a flag people
+# forget — a suite that runs nothing by default is a suite that catches nothing.
 #
 # Force it either way with `mix test --include integration` (what CI does, so a
 # cold cache still runs the real suite) or `mix test --exclude integration`.
@@ -35,6 +35,15 @@ exclude =
       note: skipping the integration tier, no musl toolchain cached yet.
       Run `mix test --include integration` once to fetch it (or set
       NERVES_SIGN_TEST_TOOLCHAIN_BIN), and it runs by default from then on.
+      """)
+
+      [:integration]
+
+    not NervesSign.Cryptinit.available?() ->
+      IO.puts(:stderr, """
+      note: skipping the integration tier, nerves_cryptinit source not cached yet.
+      Run `mix test --include integration` once to fetch it, and it runs by
+      default from then on.
       """)
 
       [:integration]

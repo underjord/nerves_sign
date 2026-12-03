@@ -24,7 +24,7 @@ defmodule NervesSign.MixProject do
   end
 
   def application do
-    [extra_applications: [:logger]]
+    [extra_applications: [:logger, :crypto]]
   end
 
   def aliases do
@@ -68,9 +68,6 @@ defmodule NervesSign.MixProject do
     [
       # Temp file handling for build artifacts
       {:briefly, "~> 0.5"},
-
-      # The runtime init we package. Pinned git dep until it stabilizes on hex.
-      {:nerves_cryptinit, github: "underjord/nerves_cryptinit", runtime: false, app: false},
 
       # RPi4 EEPROM bootloader test double, drives the integration suite.
       {:bodge_rpiboottest, path: "../bodge_rpiboottest", only: :test},
