@@ -43,9 +43,6 @@ defmodule NervesSign.Integration.QemuBootTest do
     not File.exists?(Path.join(@real_system, "images/Image")) ->
       @moduletag skip: "no images/Image under NERVES_SIGN_TEST_SYSTEM"
 
-    not File.dir?(Path.join(Mix.Project.deps_path(), "nerves_cryptinit/src")) ->
-      @moduletag skip: "nerves_cryptinit dep not fetched (run mix deps.get)"
-
     not BodgeRPiBootTest.Qemu.available?() ->
       @moduletag skip: "qemu-system-aarch64 has no raspi4b machine (needs QEMU 9.0+)"
 

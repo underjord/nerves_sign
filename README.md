@@ -14,7 +14,9 @@ Two pieces:
 
 - **nerves_cryptinit** (Frank Hunleth): the runtime init — a tiny static-musl C
   `init` doing dm-verity (+ optional dm-crypt) via raw device-mapper ioctls,
-  then `switch_root`. We build it from source and package it; we don't fork it.
+  then `switch_root`. We download a pinned version of its source, build it and
+  package it; we don't fork it. `config :nerves_sign, cryptinit_source:` points
+  at a local checkout instead.
 - **nerves_sign** (this repo): the build-time half — hash tree, initramfs CPIO,
   boot.img assembly + signing, root hash onto the cmdline.
 
@@ -58,10 +60,10 @@ The **integration** tier runs the real pipeline against a fixture system and
 uses [bodge_rpiboottest](https://github.com/lawik/bodge_rpiboottest) — a test
 double for the RPi4 EEPROM bootloader — as the oracle for signing, tamper
 refusal, wrong-key refusal and the tryboot A/B cycle. It needs `veritysetup`,
-`mksquashfs`, `fwup`, `mtools`, `cpio`, `make`, and the musl cross-toolchain
+`mksquashfs`, `fwup`, `mtools`, `cpio`, `make`, the musl cross-toolchain
 (fetched on first use, or point `NERVES_SIGN_TEST_TOOLCHAIN_BIN` at a cached
-`bin/`). It opts itself in once the toolchain is cached; `--include
-integration` forces it.
+`bin/`) and nerves_cryptinit's source (also fetched on first use). It opts
+itself in once both are cached; `--include integration` forces it.
 
 A third tier in `test/integration/qemu_boot_test.exs` boots the signed image on
 QEMU `raspi4b` for real: bodge picks the partition and verifies the signature,

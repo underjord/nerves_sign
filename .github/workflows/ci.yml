@@ -86,10 +86,6 @@ jobs:
           path: nerves_sign/_build/test/nerves_sign/toolchains
           key: ${{ runner.os }}-musl-${{ hashFiles('nerves_sign/lib/nerves_sign/boards/*.ex') }}
 
-      # nerves_cryptinit is a public git dep, so no credentials are needed.
-      # It was private under the old org and broke both jobs here; if it ever
-      # goes private again CI has no way to read it, and a dev box only works
-      # because git may be configured to rewrite HTTPS to SSH.
       - run: mix deps.get --check-locked
 
       - run: mix hex.audit
@@ -105,8 +101,12 @@ jobs:
       - run: mix spellweaver.check
 
       # Explicit: test_helper only opts the integration tier in when the
-      # toolchain is already cached, and a cold cache must not silently reduce
-      # this to a unit-test run.
+      # toolchain and nerves_cryptinit's source are already cached, and a cold
+      # cache must not silently reduce this to a unit-test run.
+      #
+      # The source is downloaded from GitHub without credentials, so
+      # nerves_cryptinit has to stay public. It was private under the old org
+      # and broke CI here.
       - run: mix test --include integration --warnings-as-errors
 
       - run: mix dialyzer
