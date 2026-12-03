@@ -32,7 +32,7 @@ defmodule NervesSign.Cryptinit do
     end
   end
 
-  defp source_dir do
+  defp source_dir() do
     base = Path.join(Mix.Project.deps_path(), "nerves_cryptinit/src")
 
     if File.dir?(base),

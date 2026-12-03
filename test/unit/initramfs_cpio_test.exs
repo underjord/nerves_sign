@@ -98,11 +98,11 @@ defmodule NervesSign.InitramfsCpioTest do
     [ino, mode, uid, gid, _nlink, _mtime, filesize | tail] = fields
     [_devmaj, _devmin, rmaj, rmin, namesize, _check] = tail
 
-    <<name::binary-size(namesize), rest::binary>> = rest
+    <<name::binary-size(^namesize), rest::binary>> = rest
     name = String.trim_trailing(name, <<0>>)
     # The name is padded so the entry ends on a 4-byte boundary.
     padding = rem(4 - rem(110 + namesize, 4), 4)
-    <<_::binary-size(padding), rest::binary>> = rest
+    <<_::binary-size(^padding), rest::binary>> = rest
 
     if name == "TRAILER!!!" do
       acc

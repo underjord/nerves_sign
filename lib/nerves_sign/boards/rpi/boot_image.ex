@@ -20,6 +20,11 @@ defmodule NervesSign.Boards.RPi.BootImage do
   inner txts. `opts` carries resolved paths (config_txt, cmdline_txt,
   initramfs_path). Returns `{:ok, boot_img_path}`.
   """
+  @spec build(Path.t(), Path.t(), %{
+          config_txt: Path.t(),
+          cmdline_txt: Path.t(),
+          initramfs_path: Path.t()
+        }) :: {:ok, Path.t()}
   def build(system_path, fwup_conf, %{
         config_txt: config_txt,
         cmdline_txt: cmdline_txt,
@@ -47,6 +52,7 @@ defmodule NervesSign.Boards.RPi.BootImage do
   @doc """
   Sign `boot.img` with the RPi bootloader signature format -> `boot.sig`.
   """
+  @spec sign(Path.t(), Path.t()) :: {:ok, Path.t()}
   def sign(boot_img, private_key_path) do
     sig_path = Path.join(Path.dirname(boot_img), "boot.sig")
     tmp_sig = Briefly.create!()
@@ -73,6 +79,7 @@ defmodule NervesSign.Boards.RPi.BootImage do
   end
 
   @doc "Copy the outer boot-partition config.txt/cmdline.txt next to boot.img."
+  @spec copy_outer_txts!(Path.t(), Path.t(), Path.t()) :: :ok
   def copy_outer_txts!(boot_img, config_txt, cmdline_txt) do
     dir = Path.dirname(boot_img)
     File.cp!(config_txt, Path.join(dir, "outer_config.txt"))

@@ -4,11 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  # Lets the weekly and release workflows run CI.
+  workflow_call:
 
 jobs:
-  # The full suite, including the integration tier. bodge_rpiboottest is a
-  # sibling path dep, so both repos are checked out side by side and mix runs
-  # from inside nerves_sign.
+  # The full suite, including the integration tier, and the `mix check`
+  # linters. bodge_rpiboottest is a sibling path dep, so both repos are checked
+  # out side by side and mix runs from inside nerves_sign.
   test:
     runs-on: ubuntu-24.04
 
@@ -20,7 +23,7 @@ jobs:
         working-directory: nerves_sign
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: nerves_sign
 
@@ -28,15 +31,16 @@ jobs:
       # It is a sibling checkout because mix.exs declares it as a path dep
       # (`../bodge_rpiboottest`), which only resolves if the two repos sit next
       # to each other — hence `path:` on both checkouts.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lawik/bodge_rpiboottest
           path: bodge_rpiboottest
 
-      - uses: erlef/setup-beam@v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        id: beam
         with:
-          elixir-version: "1.18"
-          otp-version: "27"
+          elixir-version: "1.20"
+          otp-version: "29"
 
       # The pipeline shells out to all of these. Without them the integration
       # tier skips itself and the run goes green for the wrong reason, so this
@@ -59,23 +63,25 @@ jobs:
       # `mix deps.get` be satisfied from it — so an unfetchable lock entry (a
       # git ref that moved, a yanked package) passes CI and only surfaces for
       # whoever next builds from clean. Refetch for real when the lock moves.
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: nerves_sign/deps
           key: ${{ runner.os }}-deps-${{ hashFiles('nerves_sign/mix.lock') }}
 
       # _build may warm-start from an older cache: a stale compile artifact
       # gets recompiled, and it cannot make an unfetchable dependency look
-      # fetchable. Different risk, so different rules.
-      - uses: actions/cache@v4
+      # fetchable. Different risk, so different rules. It also holds the
+      # dialyzer PLT, which is built per Erlang/OTP and Elixir version, so the
+      # key names the exact versions setup-beam installed.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: nerves_sign/_build
-          key: ${{ runner.os }}-build-${{ hashFiles('nerves_sign/mix.lock') }}
-          restore-keys: ${{ runner.os }}-build-
+          key: ${{ runner.os }}-build-otp-${{ steps.beam.outputs.otp-version }}-elixir-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('nerves_sign/mix.lock') }}
+          restore-keys: ${{ runner.os }}-build-otp-${{ steps.beam.outputs.otp-version }}-elixir-${{ steps.beam.outputs.elixir-version }}-
 
       # ~100 MB, pinned per board by NervesSign.Boards.RPi4.toolchain/0, so the
       # key only changes when that pin changes.
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: nerves_sign/_build/test/nerves_sign/toolchains
           key: ${{ runner.os }}-musl-${{ hashFiles('nerves_sign/lib/nerves_sign/boards/*.ex') }}
@@ -84,16 +90,26 @@ jobs:
       # It was private under the old org and broke both jobs here; if it ever
       # goes private again CI has no way to read it, and a dev box only works
       # because git may be configured to rewrite HTTPS to SSH.
-      - run: mix deps.get
+      - run: mix deps.get --check-locked
+
+      - run: mix hex.audit
 
       - run: mix format --check-formatted
 
+      - run: mix deps.unlock --check-unused
+
       - run: mix compile --warnings-as-errors
+
+      - run: mix credo --strict
+
+      - run: mix spellweaver.check
 
       # Explicit: test_helper only opts the integration tier in when the
       # toolchain is already cached, and a cold cache must not silently reduce
       # this to a unit-test run.
-      - run: mix test --include integration
+      - run: mix test --include integration --warnings-as-errors
+
+      - run: mix dialyzer
 
   # A library consumer clones this repo alone and never sees the sibling, so
   # the non-test build has to stand on its own.
@@ -104,12 +120,12 @@ jobs:
       MIX_ENV: dev
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: erlef/setup-beam@v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
         with:
-          elixir-version: "1.18"
-          otp-version: "27"
+          elixir-version: "1.20"
+          otp-version: "29"
 
       - run: mix deps.get
 

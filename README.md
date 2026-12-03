@@ -81,3 +81,12 @@ NERVES_SIGN_TEST_SYSTEM=/path/to/project/.nerves/artifacts/<system>-portable-<ve
 ```
 
 It runs in about four seconds.
+
+## Checks
+
+```
+mix check      # the linters CI runs: format, credo, spelling, dialyzer and more
+mix precommit  # the same, but formats and unlocks unused deps, then runs the tests
+```
+
+The spell checker knows the project's own words from `.cspell.json`.

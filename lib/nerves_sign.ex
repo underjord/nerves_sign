@@ -18,6 +18,7 @@ defmodule NervesSign do
   `config :nerves_sign` (board, keys, cipher, paths). See
   `NervesSign.PostProcess`.
   """
+  @spec run(Path.t()) :: :ok
   def run(rootfs_path) do
     # The post-processing bridge runs `mix run --no-start`, so make sure our
     # runtime deps are up.
@@ -27,7 +28,7 @@ defmodule NervesSign do
 
   @doc "The board atom from config (`config :nerves_sign, board: :rpi4`)."
   @spec board() :: atom()
-  def board do
+  def board() do
     Application.get_env(:nerves_sign, :board) ||
       Mix.raise("nerves_sign: set `config :nerves_sign, board: :rpi4` in your target config")
   end

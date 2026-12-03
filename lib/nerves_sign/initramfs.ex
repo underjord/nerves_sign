@@ -157,7 +157,7 @@ defmodule NervesSign.Initramfs do
   # the build doesn't have, so a tiny newc archive carrying just the nodes is
   # synthesized byte-for-byte and prepended as its own gzip member: the
   # kernel unpacks concatenated compressed archives.
-  def device_nodes_cpio do
+  def device_nodes_cpio() do
     entries = [
       {"dev", 0o040755, 0, 0},
       {"dev/console", 0o020600, 5, 1},

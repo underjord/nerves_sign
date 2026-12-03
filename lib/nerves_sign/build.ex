@@ -22,5 +22,5 @@ defmodule NervesSign.Build do
 
   @doc "Environment (for System.cmd `:env`) that unsets the leaking toolchain vars."
   @spec clean_env() :: [{String.t(), nil}]
-  def clean_env, do: Enum.map(@poison, &{&1, nil})
+  def clean_env(), do: Enum.map(@poison, &{&1, nil})
 end

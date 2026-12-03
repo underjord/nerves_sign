@@ -16,12 +16,52 @@ defmodule NervesSign.MixProject do
           "generation, signing, and initramfs packaging around nerves_cryptinit",
       package: package(),
       source_url: @source_url,
-      docs: [main: "readme", extras: ["README.md", "PLAN.md"]]
+      docs: [main: "readme", extras: ["README.md", "PLAN.md"]],
+      name: "NervesSign",
+      aliases: aliases(),
+      dialyzer: dialyzer()
     ]
   end
 
   def application do
     [extra_applications: [:logger]]
+  end
+
+  def aliases do
+    [
+      check: [
+        "hex.audit",
+        "compile --warnings-as-errors --force",
+        "format --check-formatted",
+        "credo --strict",
+        "deps.unlock --check-unused",
+        "spellweaver.check",
+        "dialyzer"
+      ],
+      precommit: [
+        "hex.audit",
+        "compile --warnings-as-errors --force",
+        "format",
+        "credo --strict",
+        "deps.unlock --unused",
+        "spellweaver.check",
+        "dialyzer",
+        "test"
+      ]
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [precommit: :test]
+    ]
+  end
+
+  def dialyzer do
+    [
+      plt_add_apps: [:mix],
+      ignore_warnings: ".dialyzer_ignore.exs"
+    ]
   end
 
   defp deps do
@@ -39,14 +79,21 @@ defmodule NervesSign.MixProject do
       # nerves_toolchain_*_musl hex packages) is fetched on demand by
       # NervesSign.Toolchain, pinned per board, so it works under any
       # MIX_TARGET during post-processing without a target-gated dep.
-      {:ex_doc, ">= 0.0.0", only: :dev, runtime: false}
+
+      # Project standards from nstandard: docs, linters and `mix check`.
+      {:nstandard, "~> 0.5", runtime: false},
+      {:ex_doc, "~> 0.40", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:spellweaver, "~> 0.1.8", only: [:dev, :test], runtime: false}
     ]
   end
 
   defp package do
     [
       licenses: ["Apache-2.0"],
-      links: %{"GitHub" => @source_url}
+      links: %{"GitHub" => @source_url},
+      name: :nerves_sign
     ]
   end
 end

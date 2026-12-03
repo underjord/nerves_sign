@@ -29,9 +29,9 @@ defmodule NervesSign.Boards.RPi.Preflight do
   interpreted. Directives are matched anywhere in the file, so a setting that
   only applies under a filter reads here as globally present.
   """
-  require Logger
-
   alias NervesSign.Fwup
+
+  require Logger
 
   # The firmware's own defaults when config.txt does not say. On any 64-bit Pi
   # (arm_64bit=1) the default kernel name is kernel8.img.
@@ -79,29 +79,36 @@ defmodule NervesSign.Boards.RPi.Preflight do
   defp collect_directive(line, acc) do
     case line do
       # `initramfs <file> [<address>|followkernel]` — space-separated, not `=`.
-      "initramfs " <> rest ->
-        case String.split(rest) do
-          [file | _] -> Map.put(acc, :initramfs, file)
-          [] -> acc
-        end
-
+      "initramfs " <> rest -> collect_initramfs(rest, acc)
       # `dtoverlay=name`, `dtoverlay=name,param=value`, or a bare `dtoverlay=`
       # which only terminates the previous overlay's parameter list.
-      "dtoverlay=" <> rest ->
-        case rest |> String.split(",", parts: 2) |> hd() |> String.trim() do
-          "" -> acc
-          name -> Map.update!(acc, :dtoverlays, &[name | &1])
-        end
+      "dtoverlay=" <> rest -> collect_dtoverlay(rest, acc)
+      _ -> collect_setting(line, acc)
+    end
+  end
 
+  defp collect_initramfs(rest, acc) do
+    case String.split(rest) do
+      [file | _] -> Map.put(acc, :initramfs, file)
+      [] -> acc
+    end
+  end
+
+  defp collect_dtoverlay(rest, acc) do
+    case rest |> String.split(",", parts: 2) |> hd() |> String.trim() do
+      "" -> acc
+      name -> Map.update!(acc, :dtoverlays, &[name | &1])
+    end
+  end
+
+  defp collect_setting(line, acc) do
+    case String.split(line, "=", parts: 2) do
+      [k, v] when k in ~w(kernel cmdline boot_ramdisk) ->
+        Map.put(acc, String.to_existing_atom(k), String.trim(v))
+
+      # dtparam= applies to the base device tree and needs no overlay file.
       _ ->
-        case String.split(line, "=", parts: 2) do
-          [k, v] when k in ~w(kernel cmdline boot_ramdisk) ->
-            Map.put(acc, String.to_existing_atom(k), String.trim(v))
-
-          # dtparam= applies to the base device tree and needs no overlay file.
-          _ ->
-            acc
-        end
+        acc
     end
   end
 

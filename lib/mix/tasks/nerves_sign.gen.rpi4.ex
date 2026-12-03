@@ -35,6 +35,8 @@ defmodule Mix.Tasks.NervesSign.Gen.Rpi4 do
   """
   use Mix.Task
 
+  alias NervesSign.Boards.RPi4
+
   @board :rpi4
 
   # Copied from the board's priv dir into the project, keeping the same
@@ -57,7 +59,7 @@ defmodule Mix.Tasks.NervesSign.Gen.Rpi4 do
     encryption? = Keyword.get(opts, :encryption, false)
 
     Application.ensure_loaded(:nerves_sign)
-    priv = Path.join(:code.priv_dir(:nerves_sign), NervesSign.Boards.RPi4.priv_dir())
+    priv = Path.join(:code.priv_dir(:nerves_sign), RPi4.priv_dir())
 
     Mix.shell().info("Generating RPi4/CM4 secure boot files...\n")
 
@@ -100,7 +102,7 @@ defmodule Mix.Tasks.NervesSign.Gen.Rpi4 do
           fwup_conf: "config/rpi4/fwup.conf",
           post_processing_script: Path.expand("priv/nerves_sign/post_process")
 
-    Your kernel must have these built in (=y): #{Enum.join(NervesSign.Boards.RPi4.required_kernel_config(), ", ")}.
+    Your kernel must have these built in (=y): #{Enum.join(RPi4.required_kernel_config(), ", ")}.
     All generated files are yours to edit.
     """)
 
